@@ -10,20 +10,25 @@ module.exports.renderNewForm = (req, res) => {
 };
 
 module.exports.showListing = async (req, res) => {
-    let {id} = req.params;
+    const { id } = req.params;
+
     const listing = await Listing.findById(id)
-       .populate({
-          path: "reviews",
-          populate: {
-            path: "author",
-          },
+        .populate({
+            path: "reviews",
+            populate: {
+                path: "author",
+            },
         })
-       .populate("owner");
-    if(!listing) {
+        .populate("owner");
+
+    if (!listing) {
         req.flash("error", "Listing you requested for does not exist");
-        res.redirect("/listings");
+        return res.redirect("/listings");
     }
-    console.log(listing);
+
+    console.log("Owner:", listing.owner);
+    console.log("Reviews:", listing.reviews);
+
     res.render("listings/show.ejs", { listing });
 };
 
